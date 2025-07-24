@@ -5,7 +5,7 @@ import 'package:path_provider/path_provider.dart';
 import 'dart:io';
 
 class FileManager {
-  static const String _appFolderName = 'RealTimeWhatsappVoiceNoteMaker';
+  static const String _appFolderName = 'Sound2Social';
 
   /// Gets the device's Documents directory path
   static Future<String> get _documentPath async {

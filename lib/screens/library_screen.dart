@@ -26,7 +26,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
   @override
   void initState() {
     super.initState();
-    audioFiles = widget.initialAudioFiles;
+    audioFiles = widget.initialAudioFiles.where((f) => f.id.endsWith('.opus') || f.id.endsWith('.mp3')).toList();
     if (audioFiles.isEmpty) {
       _loadAudioFiles();
     }
@@ -45,7 +45,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
   Future<void> _loadAudioFiles() async {
     final dirPath = await FileManager.getDocumentPath();
     final directory = Directory(dirPath);
-    final List<FileSystemEntity> files = directory.listSync();
+    final List<FileSystemEntity> files = directory.listSync().where((f) => f.path.endsWith('.opus') || f.path.endsWith('.mp3')).toList();
 
     Future<String> _getDuration(String filePath) async {
       try {
@@ -171,38 +171,57 @@ class _LibraryScreenState extends State<LibraryScreen> {
           ),
         ],
       ),
-      body: RefreshIndicator(
-        onRefresh: _loadAudioFiles,
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: ListView.builder(
-            itemCount: audioFiles.length,
-            itemBuilder: (context, index) {
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 10.0),
-                child: AudioListItem(
-                  audioFile: audioFiles[index],
-                  onDelete: () {
-                    setState(() {
-                      audioFiles.removeAt(index);
-                    });
-                  },
-                  onRename: (newPath, newTitle) {
-                    setState(() {
-                      audioFiles[index] = AudioFile(
-                        id: newPath,
-                        title: newTitle,
-                        duration: audioFiles[index].duration,
-                        date: audioFiles[index].date,
-                      );
-                    });
+      body: audioFiles.isEmpty
+          ? Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.library_music, size: 64, color: Colors.grey[400]),
+                  const SizedBox(height: 24),
+                  Text(
+                    'No files recorded yet.',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(color: Colors.grey[700]),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Record files to share them.',
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Colors.grey[500]),
+                  ),
+                ],
+              ),
+            )
+          : RefreshIndicator(
+              onRefresh: _loadAudioFiles,
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: ListView.builder(
+                  itemCount: audioFiles.length,
+                  itemBuilder: (context, index) {
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 10.0),
+                      child: AudioListItem(
+                        audioFile: audioFiles[index],
+                        onDelete: () {
+                          setState(() {
+                            audioFiles.removeAt(index);
+                          });
+                        },
+                        onRename: (newPath, newTitle) {
+                          setState(() {
+                            audioFiles[index] = AudioFile(
+                              id: newPath,
+                              title: newTitle,
+                              duration: audioFiles[index].duration,
+                              date: audioFiles[index].date,
+                            );
+                          });
+                        },
+                      ),
+                    );
                   },
                 ),
-              );
-            },
-          ),
-        ),
-      ),
+              ),
+            ),
     );
   }
 }

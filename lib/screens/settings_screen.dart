@@ -28,21 +28,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   void initState() {
     super.initState();
-    _loadRecordingSource();
-    _loadAndroidVersion();
-    _fetchAndroidSdkInt();
+    _initSettings();
   }
 
-  Future<void> _loadAndroidVersion() async {
+  Future<void> _initSettings() async {
     if (Platform.isAndroid) {
       final info = await DeviceInfoPlugin().androidInfo;
-      setState(() {
-        _androidSdkInt = info.version.sdkInt;
-      });
+      _androidSdkInt = info.version.sdkInt;
     }
-  }
-
-  Future<void> _loadRecordingSource() async {
     final prefs = await SharedPreferences.getInstance();
     String? saved = prefs.getString('recording_source');
     if (saved != null) {
@@ -50,7 +43,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
         _recordingSource = saved;
       });
     } else {
-      // Set default: internal for Android 10+, mic otherwise
       if (Platform.isAndroid && _androidSdkInt != null && _androidSdkInt! >= 29) {
         setState(() {
           _recordingSource = 'internal';

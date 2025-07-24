@@ -226,12 +226,20 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _screens = [
       LibraryScreen(initialAudioFiles: widget.initialAudioFiles),
       Container(), // Placeholder for record screen
       SettingsScreen(),
     ];
-    _startOverlayAutomatically(); // Ensure overlay is triggered on app launch
+    FlutterOverlayWindow.overlayListener.listen((event) {
+      if (event == "overlay_closed") {
+        setState(() {
+          _isOverlayActive = false;
+        });
+      }
+    });
+    _ensureOverlay(); // Only show overlay if not already active
   }
   
   @override
@@ -244,20 +252,15 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
     if (state == AppLifecycleState.resumed) {
-      // App has come to the foreground - show overlay
-      print('App resumed - back to foreground');
-      _startOverlayAutomatically();
+      _ensureOverlay();
     }
   }
 
   Future<void> _startOverlayAutomatically() async {
     // Check if overlay is already active
     await _checkOverlayStatus();
-    
-    // If not active, start it
-    if (!_isOverlayActive) {
-      await _showOverlay();
-    }
+    // Always show overlay on resume or launch
+    await _showOverlay();
   }
 
   // void _setupOverlayListener() {
@@ -338,6 +341,13 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         _isOverlayActive = false;
       });
     } else {
+      await _showOverlay();
+    }
+  }
+
+  Future<void> _ensureOverlay() async {
+    final isActive = await FlutterOverlayWindow.isActive();
+    if (!isActive) {
       await _showOverlay();
     }
   }

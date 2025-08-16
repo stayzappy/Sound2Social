@@ -1,3 +1,3 @@
-# realtime_whatsapp_voicenote_maker
+# Sound2Social
 
 A new Flutter project.
